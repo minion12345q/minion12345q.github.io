@@ -191,7 +191,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const DEFAULT_REPO = 'minion12345q.github.io';
     const DEFAULT_BRANCH = 'main';
 
-    let logoClickCount = 0;
     let devModeActive = false;
     let pendingUploads = {}; // filename -> base64 string (without data: prefix)
 
@@ -336,29 +335,37 @@ document.addEventListener('DOMContentLoaded', () => {
         return backdrop;
     }
 
-    // Prevent text selection highlight during rapid clicks on the navbar name
-    document.addEventListener('mousedown', (e) => {
-        if (devModeActive) return;
-        const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
-        if (targetEl && targetEl.closest('.navbar .logo')) {
-            e.preventDefault();
-        }
-    }, true);
-
-    // 7-click trigger on user's name without clicking anything else
-    document.addEventListener('click', (e) => {
-        if (devModeActive || document.querySelector('[data-dev-modal="true"]')) return;
-        const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
-        if (targetEl && targetEl.closest('.navbar .logo')) {
-            logoClickCount += 1;
-            if (logoClickCount >= 7) {
-                logoClickCount = 0;
+    // Secret corner trigger button (plus Alt+Shift+D shortcut)
+    function ensureSecretTriggerButton() {
+        if (document.getElementById('devSecretBtn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'devSecretBtn';
+        btn.type = 'button';
+        btn.className = 'dev-secret-btn';
+        btn.setAttribute('data-dev-ui', 'true');
+        btn.setAttribute('aria-label', 'Developer Access');
+        btn.textContent = '</>';
+        btn.addEventListener('click', () => {
+            if (!devModeActive && !document.querySelector('[data-dev-modal="true"]')) {
                 openPasswordModal();
             }
-        } else {
-            logoClickCount = 0;
+        });
+        document.body.appendChild(btn);
+    }
+
+    document.addEventListener('DOMContentLoaded', ensureSecretTriggerButton);
+    if (document.readyState !== 'loading') {
+        ensureSecretTriggerButton();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+            if (!devModeActive && !document.querySelector('[data-dev-modal="true"]')) {
+                e.preventDefault();
+                openPasswordModal();
+            }
         }
-    }, true);
+    });
 
     function openPasswordModal() {
         const modal = createModal(
@@ -1096,6 +1103,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.setAttribute('onclick', el.getAttribute('data-dev-stashed-onclick'));
             el.removeAttribute('data-dev-stashed-onclick');
         });
+        ensureSecretTriggerButton();
     }
 
     // Prevent link navigation while editing text in Dev Mode
