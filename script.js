@@ -335,27 +335,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return backdrop;
     }
 
-    // Secret corner trigger button (plus Alt+Shift+D shortcut)
-    function ensureSecretTriggerButton() {
-        if (document.getElementById('devSecretBtn')) return;
-        const btn = document.createElement('button');
-        btn.id = 'devSecretBtn';
-        btn.type = 'button';
-        btn.className = 'dev-secret-btn';
-        btn.setAttribute('data-dev-ui', 'true');
-        btn.setAttribute('aria-label', 'Developer Access');
-        btn.textContent = '</>';
-        btn.addEventListener('click', () => {
-            if (!devModeActive && !document.querySelector('[data-dev-modal="true"]')) {
-                openPasswordModal();
-            }
+    // Secret footer copyright trigger (plus Alt+Shift+D shortcut)
+    function bindCopyrightTrigger() {
+        document.querySelectorAll('.copyright').forEach(el => {
+            if (el.dataset.devTriggerBound) return;
+            el.dataset.devTriggerBound = '1';
+            el.addEventListener('click', () => {
+                if (!devModeActive && !document.querySelector('[data-dev-modal="true"]')) {
+                    openPasswordModal();
+                }
+            });
         });
-        document.body.appendChild(btn);
     }
 
-    document.addEventListener('DOMContentLoaded', ensureSecretTriggerButton);
+    document.addEventListener('DOMContentLoaded', bindCopyrightTrigger);
     if (document.readyState !== 'loading') {
-        ensureSecretTriggerButton();
+        bindCopyrightTrigger();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -431,12 +426,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.removeAttribute('title');
             }
         });
-        clone.querySelectorAll('[data-dev-bound], [data-dev-img-bound], [data-nav-bound], [data-bound], [data-pollo-bound]').forEach(el => {
+        clone.querySelectorAll('[data-dev-bound], [data-dev-img-bound], [data-nav-bound], [data-bound], [data-pollo-bound], [data-dev-trigger-bound]').forEach(el => {
             el.removeAttribute('data-dev-bound');
             el.removeAttribute('data-dev-img-bound');
             el.removeAttribute('data-nav-bound');
             el.removeAttribute('data-bound');
             el.removeAttribute('data-pollo-bound');
+            el.removeAttribute('data-dev-trigger-bound');
         });
         clone.querySelectorAll('.dev-removable').forEach(el => el.classList.remove('dev-removable'));
 
@@ -516,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.innerHTML = parsed.bodyHtml;
                 pendingUploads = parsed.pendingUploads || {};
                 bindBasePageControls();
+                bindCopyrightTrigger();
                 ArtShowcase.init();
                 return true;
             }
@@ -1103,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.setAttribute('onclick', el.getAttribute('data-dev-stashed-onclick'));
             el.removeAttribute('data-dev-stashed-onclick');
         });
-        ensureSecretTriggerButton();
+        bindCopyrightTrigger();
     }
 
     // Prevent link navigation while editing text in Dev Mode
