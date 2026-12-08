@@ -336,10 +336,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return backdrop;
     }
 
+    // Prevent text selection highlight during rapid clicks on the navbar name
+    document.addEventListener('mousedown', (e) => {
+        if (devModeActive) return;
+        const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+        if (targetEl && targetEl.closest('.navbar .logo')) {
+            e.preventDefault();
+        }
+    }, true);
+
     // 7-click trigger on user's name without clicking anything else
     document.addEventListener('click', (e) => {
         if (devModeActive || document.querySelector('[data-dev-modal="true"]')) return;
-        if (e.target.closest('.navbar .logo')) {
+        const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+        if (targetEl && targetEl.closest('.navbar .logo')) {
             logoClickCount += 1;
             if (logoClickCount >= 7) {
                 logoClickCount = 0;
